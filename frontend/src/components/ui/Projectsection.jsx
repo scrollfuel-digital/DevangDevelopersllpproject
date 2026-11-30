@@ -102,7 +102,7 @@ const PROJECTS = [
         area: "London Street",
         location: "London Street, Nagpur",
         tagline: "Glow with timeless elegance after dark",
-        link: "http://localhost:5173/project",
+        link: "https://devangdevelopers.com/project",
         image:
             "https://res.cloudinary.com/ds1y9wivv/image/upload/v1788780919/image_kqhmjq.png",
         features: [
@@ -230,7 +230,17 @@ const OptimizedProjectImage = ({
 /* =========================================================
    MAIN COMPONENT
 ========================================================= */
+const getProjectUrl = (project) => {
+    if (!project?.link) return "";
 
+    // Local development
+    if (import.meta.env.DEV) {
+        return `${window.location.origin}/project`;
+    }
+
+    // Live website
+    return "https://devangdevelopers.com/project";
+};
 const ProjectsSection = () => {
     const [activeArea, setActiveArea] = useState(
         AREAS[6]
@@ -252,14 +262,6 @@ const ProjectsSection = () => {
     const projectIndex = PROJECTS.findIndex(
         (item) => item.id === project?.id
     );
-
-    /* =========================================================
-       PRELOAD ONLY NEXT PROJECT IMAGE
-       
-       We intentionally DO NOT preload all images.
-       This prevents the browser from downloading 7 large
-       images at the same time.
-    ========================================================= */
 
     useEffect(() => {
         const nextProject =
@@ -301,10 +303,6 @@ const ProjectsSection = () => {
 
         setActiveArea(area);
 
-        // =========================================
-        // MOBILE ONLY
-        // Move selected tab towards left
-        // =========================================
         if (
             typeof window !== "undefined" &&
             window.innerWidth < 768
@@ -325,13 +323,6 @@ const ProjectsSection = () => {
     if (!project) {
         return null;
     }
-
-    /* =========================================================
-       ALTERNATING LAYOUT
-       
-       1,3,5,7 → IMAGE LEFT / CONTENT RIGHT
-       2,4,6   → CONTENT LEFT / IMAGE RIGHT
-    ========================================================= */
 
     const isOddProject =
         (projectIndex + 1) % 2 !== 0;
@@ -854,12 +845,10 @@ const ProjectsSection = () => {
 
                                 {project.link && (
                                     <div className="mt-8">
-
                                         <CTAButton
-                                            to={project.link}
+                                            to={getProjectUrl(project)}
                                             label={project.name}
                                         />
-
                                     </div>
                                 )}
 
